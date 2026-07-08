@@ -1,0 +1,26 @@
+/* =====================================================
+   WANDERLUST - UTILITIES & RESPONSIVE
+   Helper classes, utilities, and responsive breakpoints
+   ===================================================== */
+
+/* ==================== UTILITIES ==================== */
+.hidden {
+  display: none !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mb-0 {
+  margin-bottom: 0;
+}
+.mb-2 {
+  margin-bottom: 8px;
+}
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+/* ==================== RESPONSIVE ==================== */
+

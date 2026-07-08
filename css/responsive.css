@@ -1,0 +1,362 @@
+@media (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-preview-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .weather-forecast-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+    max-width: 100vw;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .header-search {
+    display: none;
+  }
+
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .dashboard-country-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .top-header {
+    padding: 0 16px;
+  }
+
+  .main-content {
+    padding: 16px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .search-form-row {
+    flex-direction: column;
+  }
+
+  .search-form-row .form-group.flex-1,
+  .search-form-row .form-group.flex-2 {
+    flex: 1;
+  }
+
+  .search-form-row .form-group.search-btn-group {
+    flex: none;
+    width: 100%;
+  }
+
+  .btn-explore {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .search-hero {
+    padding: 32px 20px;
+  }
+
+  .search-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .view-header-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .view-header-form {
+    width: 100%;
+  }
+
+  .view-header-selection {
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .current-selection-badge {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .plans-filter-bar {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+  }
+
+  .plan-filter {
+    white-space: nowrap;
+  }
+
+  .header-datetime {
+    display: none;
+  }
+
+  .dashboard-country-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .dashboard-country-flag {
+    width: 120px;
+    height: 80px;
+  }
+
+  .dashboard-country-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard-country-extras {
+    flex-direction: column;
+  }
+
+  .dashboard-country-extra {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .quick-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-preview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .destinations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-country-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .dashboard-country-detail {
+    padding: 12px 8px;
+  }
+
+  .dashboard-country-detail i {
+    font-size: 18px;
+  }
+
+  .dashboard-country-detail .value {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .weather-details-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .weather-detail-card.sunrise-sunset {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .weather-hero-main {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .weather-hero-left {
+    flex-direction: column;
+  }
+
+  .weather-hero-right {
+    text-align: center;
+  }
+
+  .weather-high-low {
+    justify-content: center;
+  }
+
+  .weather-hero-temp .temp-value {
+    font-size: 72px;
+  }
+
+  .weather-hero-icon {
+    font-size: 64px;
+  }
+
+  .weather-details-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .weather-detail-card.sunrise-sunset {
+    grid-column: span 2;
+  }
+
+  .forecast-list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .forecast-day {
+    padding: 16px 10px;
+  }
+
+  .forecast-icon {
+    font-size: 28px;
+  }
+
+  .temp-max {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .weather-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-detail-card.sunrise-sunset {
+    grid-column: span 1;
+  }
+
+  .forecast-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .forecast-day {
+    padding: 14px 8px;
+    gap: 8px;
+  }
+
+  .forecast-precip {
+    display: none;
+  }
+
+  .forecast-icon {
+    font-size: 24px;
+  }
+
+  .temp-max {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .widgets-row.four-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .widgets-row.three-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .widgets-row.three-col .widget-card:last-child {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .widgets-row.three-col,
+  .widgets-row.two-col,
+  .widgets-row.four-col {
+    grid-template-columns: 1fr;
+  }
+
+  .widgets-row.three-col .widget-card:last-child {
+    grid-column: span 1;
+  }
+
+  .country-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .country-flag {
+    width: 100px;
+    height: 67px;
+  }
+
+  .currency-selects {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .currency-select-group {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .currency-swap-btn {
+    margin-top: 0;
+    transform: rotate(90deg);
+  }
+
+  .currency-swap-btn:hover {
+    transform: rotate(270deg);
+  }
+
+  .conversion-display {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .conversion-equals {
+    transform: rotate(90deg);
+  }
+
+  .sun-main-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .sun-date-display {
+    text-align: center;
+  }
+}
