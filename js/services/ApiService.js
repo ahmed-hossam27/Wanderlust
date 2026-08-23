@@ -94,7 +94,15 @@ export class ApiService {
           retries: 0,
           timeout: 12000,
         });
-        return Array.isArray(data) ? data[0] : data;
+        const record = Array.isArray(data) ? data[0] : data;
+        // Some proxies return 200 OK with an error page / empty object
+        // instead of throwing, so we validate the shape we actually need
+        // before trusting it - otherwise we'd hand the view a malformed
+        // record and it would crash instead of falling back cleanly.
+        if (!record || !record.name || !record.name.common) {
+          throw new Error(`Malformed response from proxy: ${proxyUrl}`);
+        }
+        return record;
       } catch (err) {
         lastErr = err;
         console.warn(`Proxy failed (${proxyUrl}):`, err.message);
