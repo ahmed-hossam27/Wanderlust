@@ -823,7 +823,7 @@
 /* ==================== LONG WEEKENDS ==================== */
 .lw-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 20px;
 }
 
@@ -833,7 +833,9 @@
   padding: 24px;
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--slate-100);
-  transition: all var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
   position: relative;
   overflow: hidden;
 }
@@ -854,6 +856,14 @@
     90deg,
     var(--warning-500) 0%,
     var(--warning-600) 100%
+  );
+}
+
+.lw-card.success::before {
+  background: linear-gradient(
+    90deg,
+    var(--success-500) 0%,
+    var(--success-600) 100%
   );
 }
 
@@ -878,6 +888,14 @@
   border-radius: 20px;
   font-size: 14px;
   font-weight: 700;
+}
+
+.lw-badge.success {
+  background: linear-gradient(
+    135deg,
+    var(--success-500) 0%,
+    var(--success-600) 100%
+  );
 }
 
 .lw-card h3 {
@@ -918,35 +936,39 @@
 
 .lw-days-visual {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 .lw-day {
   flex: 1;
   text-align: center;
-  padding: 10px 8px;
+  padding: 10px 6px;
   border-radius: var(--border-radius-sm);
-  background: var(--slate-100);
+  background: var(--slate-50);
+  border: 1px solid var(--slate-100);
 }
 
 .lw-day.weekend {
-  background: var(--warning-100);
+  background: var(--primary-50);
+  border-color: var(--primary-100);
 }
 
 .lw-day.holiday {
   background: var(--success-100);
+  border-color: var(--success-200);
 }
 
 .lw-day .name {
+  display: block;
   font-size: 10px;
   font-weight: 600;
   color: var(--slate-500);
   text-transform: uppercase;
+  margin-bottom: 2px;
 }
 
-.lw-day.weekend .name,
-.lw-day.holiday .name {
-  color: var(--warning-600);
+.lw-day.weekend .name {
+  color: var(--primary-500);
 }
 
 .lw-day.holiday .name {
@@ -960,11 +982,11 @@
 }
 
 .lw-day.weekend .num {
-  color: var(--warning-600);
+  color: var(--primary-500);
 }
 
 .lw-day.holiday .num {
-  color: var(--success-600);
+  color: var(--success-700);
 }
 
 /* ==================== MY PLANS ==================== */
