@@ -77,18 +77,33 @@ export class ApiService {
    */
   static async getCountryDetails(countryCode) {
     const directUrl = `${ApiService.REST_COUNTRIES}/alpha/${countryCode}`;
-    try {
-      const data = await ApiService._getJSON(directUrl);
-      return Array.isArray(data) ? data[0] : data;
-    } catch (err) {
-      console.warn(
-        "REST Countries direct call failed, trying proxy fallback:",
-        err.message,
-      );
-      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`;
-      const data = await ApiService._getJSON(proxyUrl, { retries: 0 });
-      return Array.isArray(data) ? data[0] : data;
+
+    // restcountries.com currently isn't sending CORS headers reliably, so we
+    // go straight through proxies instead of wasting time on a direct call
+    // that's very likely to fail with a browser-level CORS error.
+    const proxies = [
+      `https://corsproxy.io/?url=${encodeURIComponent(directUrl)}`,
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`,
+      `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(directUrl)}`,
+    ];
+
+    let lastErr;
+    for (const proxyUrl of proxies) {
+      try {
+        const data = await ApiService._getJSON(proxyUrl, {
+          retries: 0,
+          timeout: 12000,
+        });
+        return Array.isArray(data) ? data[0] : data;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`Proxy failed (${proxyUrl}):`, err.message);
+      }
     }
+
+    throw (
+      lastErr ?? new Error(`Could not load country details for ${countryCode}`)
+    );
   }
 
   /** Look several countries up in one call (used to label border codes) */
@@ -147,8 +162,12 @@ export class ApiService {
     if (!ianaTimeZone) return 0;
     try {
       const now = new Date();
-      const utcDate = new Date(now.toLocaleString("en-US", { timeZone: "UTC" }));
-      const tzDate = new Date(now.toLocaleString("en-US", { timeZone: ianaTimeZone }));
+      const utcDate = new Date(
+        now.toLocaleString("en-US", { timeZone: "UTC" }),
+      );
+      const tzDate = new Date(
+        now.toLocaleString("en-US", { timeZone: ianaTimeZone }),
+      );
       return Math.round((tzDate - utcDate) / 60000);
     } catch {
       return 0;
@@ -325,37 +344,37 @@ export class ApiService {
     AL: ["Tirana", 41.33, 19.82, "Europe/Tirane"],
     AM: ["Yerevan", 40.18, 44.51, "Asia/Yerevan"],
     AO: ["Luanda", -8.84, 13.23, "Africa/Luanda"],
-    AR: ["Buenos Aires", -34.60, -58.38, "America/Argentina/Buenos_Aires"],
+    AR: ["Buenos Aires", -34.6, -58.38, "America/Argentina/Buenos_Aires"],
     AT: ["Vienna", 48.21, 16.37, "Europe/Vienna"],
     AU: ["Canberra", -35.28, 149.13, "Australia/Sydney"],
-    AX: ["Mariehamn", 60.10, 19.95, "Europe/Mariehamn"],
+    AX: ["Mariehamn", 60.1, 19.95, "Europe/Mariehamn"],
     AZ: ["Baku", 40.41, 49.87, "Asia/Baku"],
     BA: ["Sarajevo", 43.86, 18.41, "Europe/Sarajevo"],
-    BB: ["Bridgetown", 13.10, -59.62, "America/Barbados"],
+    BB: ["Bridgetown", 13.1, -59.62, "America/Barbados"],
     BD: ["Dhaka", 23.81, 90.41, "Asia/Dhaka"],
     BE: ["Brussels", 50.85, 4.35, "Europe/Brussels"],
-    BG: ["Sofia", 42.70, 23.32, "Europe/Sofia"],
+    BG: ["Sofia", 42.7, 23.32, "Europe/Sofia"],
     BH: ["Manama", 26.23, 50.59, "Asia/Bahrain"],
-    BJ: ["Porto-Novo", 6.50, 2.60, "Africa/Porto-Novo"],
+    BJ: ["Porto-Novo", 6.5, 2.6, "Africa/Porto-Novo"],
     BN: ["Bandar Seri Begawan", 4.94, 114.95, "Asia/Brunei"],
     BO: ["Sucre", -19.03, -65.26, "America/La_Paz"],
     BR: ["Brasília", -15.79, -47.88, "America/Sao_Paulo"],
     BS: ["Nassau", 25.06, -77.35, "America/Nassau"],
-    BW: ["Gaborone", -24.63, 25.90, "Africa/Gaborone"],
-    BY: ["Minsk", 53.90, 27.57, "Europe/Minsk"],
+    BW: ["Gaborone", -24.63, 25.9, "Africa/Gaborone"],
+    BY: ["Minsk", 53.9, 27.57, "Europe/Minsk"],
     BZ: ["Belmopan", 17.25, -88.77, "America/Belize"],
-    CA: ["Ottawa", 45.42, -75.70, "America/Toronto"],
+    CA: ["Ottawa", 45.42, -75.7, "America/Toronto"],
     CH: ["Bern", 46.95, 7.45, "Europe/Zurich"],
     CI: ["Yamoussoukro", 6.83, -5.28, "Africa/Abidjan"],
     CL: ["Santiago", -33.45, -70.65, "America/Santiago"],
     CM: ["Yaoundé", 3.87, 11.52, "Africa/Douala"],
-    CN: ["Beijing", 39.90, 116.41, "Asia/Shanghai"],
+    CN: ["Beijing", 39.9, 116.41, "Asia/Shanghai"],
     CO: ["Bogotá", 4.71, -74.07, "America/Bogota"],
     CR: ["San José", 9.93, -84.09, "America/Costa_Rica"],
     CU: ["Havana", 23.11, -82.37, "America/Havana"],
     CY: ["Nicosia", 35.19, 33.38, "Asia/Nicosia"],
     CZ: ["Prague", 50.08, 14.44, "Europe/Prague"],
-    DE: ["Berlin", 52.52, 13.40, "Europe/Berlin"],
+    DE: ["Berlin", 52.52, 13.4, "Europe/Berlin"],
     DJ: ["Djibouti", 11.59, 43.15, "Africa/Djibouti"],
     DK: ["Copenhagen", 55.68, 12.57, "Europe/Copenhagen"],
     DO: ["Santo Domingo", 18.49, -69.93, "America/Santo_Domingo"],
@@ -363,7 +382,7 @@ export class ApiService {
     EC: ["Quito", -0.19, -78.47, "America/Guayaquil"],
     EE: ["Tallinn", 59.44, 24.75, "Europe/Tallinn"],
     EG: ["Cairo", 30.04, 31.24, "Africa/Cairo"],
-    ES: ["Madrid", 40.42, -3.70, "Europe/Madrid"],
+    ES: ["Madrid", 40.42, -3.7, "Europe/Madrid"],
     ET: ["Addis Ababa", 9.03, 38.75, "Africa/Addis_Ababa"],
     FI: ["Helsinki", 60.17, 24.94, "Europe/Helsinki"],
     FJ: ["Suva", -18.14, 178.44, "Pacific/Fiji"],
@@ -374,7 +393,7 @@ export class ApiService {
     GD: ["St. George's", 12.06, -61.75, "America/Grenada"],
     GE: ["Tbilisi", 41.72, 44.79, "Asia/Tbilisi"],
     GG: ["St. Peter Port", 49.45, -2.54, "Europe/Guernsey"],
-    GH: ["Accra", 5.60, -0.19, "Africa/Accra"],
+    GH: ["Accra", 5.6, -0.19, "Africa/Accra"],
     GI: ["Gibraltar", 36.14, -5.35, "Europe/Gibraltar"],
     GL: ["Nuuk", 64.18, -51.69, "America/Godthab"],
     GR: ["Athens", 37.98, 23.73, "Europe/Athens"],
@@ -384,7 +403,7 @@ export class ApiService {
     HN: ["Tegucigalpa", 14.07, -87.19, "America/Tegucigalpa"],
     HR: ["Zagreb", 45.81, 15.98, "Europe/Zagreb"],
     HT: ["Port-au-Prince", 18.59, -72.31, "America/Port-au-Prince"],
-    HU: ["Budapest", 47.50, 19.04, "Europe/Budapest"],
+    HU: ["Budapest", 47.5, 19.04, "Europe/Budapest"],
     ID: ["Jakarta", -6.21, 106.85, "Asia/Jakarta"],
     IE: ["Dublin", 53.35, -6.26, "Europe/Dublin"],
     IL: ["Jerusalem", 31.77, 35.21, "Asia/Jerusalem"],
@@ -393,7 +412,7 @@ export class ApiService {
     IQ: ["Baghdad", 33.31, 44.36, "Asia/Baghdad"],
     IR: ["Tehran", 35.69, 51.39, "Asia/Tehran"],
     IS: ["Reykjavík", 64.15, -21.94, "Atlantic/Reykjavik"],
-    IT: ["Rome", 41.90, 12.50, "Europe/Rome"],
+    IT: ["Rome", 41.9, 12.5, "Europe/Rome"],
     JE: ["Saint Helier", 49.19, -2.11, "Europe/Jersey"],
     JM: ["Kingston", 17.97, -76.79, "America/Jamaica"],
     JO: ["Amman", 31.95, 35.93, "Asia/Amman"],
@@ -404,9 +423,9 @@ export class ApiService {
     KW: ["Kuwait City", 29.38, 47.98, "Asia/Kuwait"],
     KZ: ["Astana", 51.18, 71.45, "Asia/Almaty"],
     LA: ["Vientiane", 17.97, 102.63, "Asia/Vientiane"],
-    LB: ["Beirut", 33.89, 35.50, "Asia/Beirut"],
+    LB: ["Beirut", 33.89, 35.5, "Asia/Beirut"],
     LI: ["Vaduz", 47.14, 9.52, "Europe/Vaduz"],
-    LK: ["Sri Jayawardenepura Kotte", 6.90, 79.92, "Asia/Colombo"],
+    LK: ["Sri Jayawardenepura Kotte", 6.9, 79.92, "Asia/Colombo"],
     LS: ["Maseru", -29.32, 27.48, "Africa/Maseru"],
     LT: ["Vilnius", 54.69, 25.28, "Europe/Vilnius"],
     LU: ["Luxembourg", 49.61, 6.13, "Europe/Luxembourg"],
@@ -417,39 +436,39 @@ export class ApiService {
     MD: ["Chișinău", 47.01, 28.86, "Europe/Chisinau"],
     ME: ["Podgorica", 42.44, 19.26, "Europe/Podgorica"],
     MG: ["Antananarivo", -18.88, 47.51, "Indian/Antananarivo"],
-    MK: ["Skopje", 42.00, 21.43, "Europe/Skopje"],
-    ML: ["Bamako", 12.65, -8.00, "Africa/Bamako"],
-    MM: ["Naypyidaw", 19.75, 96.10, "Asia/Yangon"],
+    MK: ["Skopje", 42.0, 21.43, "Europe/Skopje"],
+    ML: ["Bamako", 12.65, -8.0, "Africa/Bamako"],
+    MM: ["Naypyidaw", 19.75, 96.1, "Asia/Yangon"],
     MN: ["Ulaanbaatar", 47.89, 106.91, "Asia/Ulaanbaatar"],
-    MO: ["Macau", 22.20, 113.55, "Asia/Macau"],
-    MT: ["Valletta", 35.90, 14.51, "Europe/Malta"],
-    MU: ["Port Louis", -20.16, 57.50, "Indian/Mauritius"],
+    MO: ["Macau", 22.2, 113.55, "Asia/Macau"],
+    MT: ["Valletta", 35.9, 14.51, "Europe/Malta"],
+    MU: ["Port Louis", -20.16, 57.5, "Indian/Mauritius"],
     MX: ["Mexico City", 19.43, -99.13, "America/Mexico_City"],
     MY: ["Kuala Lumpur", 3.14, 101.69, "Asia/Kuala_Lumpur"],
     MZ: ["Maputo", -25.97, 32.57, "Africa/Maputo"],
     NA: ["Windhoek", -22.56, 17.08, "Africa/Windhoek"],
-    NG: ["Abuja", 9.08, 7.40, "Africa/Lagos"],
+    NG: ["Abuja", 9.08, 7.4, "Africa/Lagos"],
     NI: ["Managua", 12.11, -86.24, "America/Managua"],
-    NL: ["Amsterdam", 52.37, 4.90, "Europe/Amsterdam"],
+    NL: ["Amsterdam", 52.37, 4.9, "Europe/Amsterdam"],
     NO: ["Oslo", 59.91, 10.75, "Europe/Oslo"],
-    NP: ["Kathmandu", 27.70, 85.32, "Asia/Kathmandu"],
+    NP: ["Kathmandu", 27.7, 85.32, "Asia/Kathmandu"],
     NZ: ["Wellington", -41.29, 174.78, "Pacific/Auckland"],
     OM: ["Muscat", 23.61, 58.59, "Asia/Muscat"],
     PA: ["Panama City", 8.98, -79.52, "America/Panama"],
     PE: ["Lima", -12.05, -77.04, "America/Lima"],
-    PH: ["Manila", 14.60, 120.98, "Asia/Manila"],
+    PH: ["Manila", 14.6, 120.98, "Asia/Manila"],
     PK: ["Islamabad", 33.68, 73.05, "Asia/Karachi"],
     PL: ["Warsaw", 52.23, 21.01, "Europe/Warsaw"],
     PR: ["San Juan", 18.47, -66.11, "America/Puerto_Rico"],
     PT: ["Lisbon", 38.72, -9.14, "Europe/Lisbon"],
-    PY: ["Asunción", -25.30, -57.64, "America/Asuncion"],
+    PY: ["Asunción", -25.3, -57.64, "America/Asuncion"],
     QA: ["Doha", 25.29, 51.53, "Asia/Qatar"],
-    RO: ["Bucharest", 44.43, 26.10, "Europe/Bucharest"],
+    RO: ["Bucharest", 44.43, 26.1, "Europe/Bucharest"],
     RS: ["Belgrade", 44.79, 20.45, "Europe/Belgrade"],
     RU: ["Moscow", 55.76, 37.62, "Europe/Moscow"],
     RW: ["Kigali", -1.94, 30.06, "Africa/Kigali"],
     SA: ["Riyadh", 24.71, 46.68, "Asia/Riyadh"],
-    SD: ["Khartoum", 15.50, 32.56, "Africa/Khartoum"],
+    SD: ["Khartoum", 15.5, 32.56, "Africa/Khartoum"],
     SE: ["Stockholm", 59.33, 18.06, "Europe/Stockholm"],
     SG: ["Singapore", 1.35, 103.82, "Asia/Singapore"],
     SI: ["Ljubljana", 46.06, 14.51, "Europe/Ljubljana"],
@@ -460,7 +479,7 @@ export class ApiService {
     SR: ["Paramaribo", 5.87, -55.17, "America/Paramaribo"],
     SV: ["San Salvador", 13.69, -89.22, "America/El_Salvador"],
     SY: ["Damascus", 33.51, 36.28, "Asia/Damascus"],
-    TH: ["Bangkok", 13.75, 100.50, "Asia/Bangkok"],
+    TH: ["Bangkok", 13.75, 100.5, "Asia/Bangkok"],
     TN: ["Tunis", 36.81, 10.18, "Africa/Tunis"],
     TR: ["Ankara", 39.93, 32.86, "Europe/Istanbul"],
     TW: ["Taipei", 25.03, 121.57, "Asia/Taipei"],
@@ -468,9 +487,9 @@ export class ApiService {
     UA: ["Kyiv", 50.45, 30.52, "Europe/Kyiv"],
     UG: ["Kampala", 0.35, 32.58, "Africa/Kampala"],
     US: ["Washington, D.C.", 38.91, -77.04, "America/New_York"],
-    UY: ["Montevideo", -34.90, -56.19, "America/Montevideo"],
-    UZ: ["Tashkent", 41.30, 69.24, "Asia/Tashkent"],
-    VA: ["Vatican City", 41.90, 12.45, "Europe/Vatican"],
+    UY: ["Montevideo", -34.9, -56.19, "America/Montevideo"],
+    UZ: ["Tashkent", 41.3, 69.24, "Asia/Tashkent"],
+    VA: ["Vatican City", 41.9, 12.45, "Europe/Vatican"],
     VE: ["Caracas", 10.49, -66.88, "America/Caracas"],
     VN: ["Hanoi", 21.03, 105.85, "Asia/Ho_Chi_Minh"],
     YE: ["Sana'a", 15.37, 44.19, "Asia/Aden"],
@@ -507,4 +526,3 @@ export class ApiService {
     return ApiService.getCoordinates(cityName, countryName);
   }
 }
-
