@@ -55,7 +55,9 @@ export class DashboardView extends BaseView {
 
     // React whenever the hidden #global-country input's value changes
     // (fired manually by _selectCountryInUI below).
-    this.countrySelect.addEventListener("change", () => this._onCountryPicked());
+    this.countrySelect.addEventListener("change", () =>
+      this._onCountryPicked(),
+    );
 
     // --- Custom country dropdown wiring ---
     this.countryTrigger.addEventListener("click", () =>
@@ -158,7 +160,9 @@ export class DashboardView extends BaseView {
 
     this.countryOptionsBox
       .querySelectorAll(".custom-select-option")
-      .forEach((opt) => opt.classList.toggle("selected", opt.dataset.code === code));
+      .forEach((opt) =>
+        opt.classList.toggle("selected", opt.dataset.code === code),
+      );
 
     if (fireChange) {
       this.countrySelect.dispatchEvent(new Event("change"));
@@ -246,262 +250,6 @@ export class DashboardView extends BaseView {
 
   async load() {
     this._updateSavedStat();
-    await this._loadCountryInfo();
-  }
-
-  async _loadCountryInfo() {
-    const panel = document.getElementById("dashboard-country-info");
-    panel.innerHTML = `
-      <div class="country-info-loading">
-        <i class="fa-solid fa-spinner fa-spin"></i>
-        <p>Loading country information...</p>
-      </div>`;
-
-    // Holidays count doesn't depend on restcountries.com - fetch it independently
-    // so it still works even if the info panel below fails.
-    let holidaysCount = 0;
-    try {
-      const holidaysCacheKey = this.state.cacheKey(
-        "holidays",
-        this.state.selectedCountryCode,
-        this.state.selectedYear,
-      );
-      const holidays =
-        this.state.getCache(holidaysCacheKey) ||
-        this.state.setCache(
-          holidaysCacheKey,
-          await ApiService.getPublicHolidays(
-            this.state.selectedYear,
-            this.state.selectedCountryCode,
-          ),
-        );
-      holidaysCount = holidays.length;
-    } catch {
-      /* some small countries have no holiday data - that's fine */
-    }
-    document.getElementById("stat-holidays").textContent = holidaysCount;
-    document.getElementById("stat-events").textContent = "500+";
-
-    // Local clock uses resolveLocation (local table first, network only as
-    // a last resort) so it keeps working even when restcountries.com or any
-    // location-lookup API is blocked on the user's network.
-    try {
-      const geoCacheKey = this.state.cacheKey(
-        "geo",
-        this.state.selectedCountryCode,
-        this.state.selectedCity,
-      );
-      const geo =
-        this.state.getCache(geoCacheKey) ||
-        this.state.setCache(
-          geoCacheKey,
-          await ApiService.resolveLocation(
-            this.state.selectedCountryCode,
-            this.state.selectedCity,
-            this.state.selectedCountryName,
-          ),
-        );
-      this._clockTimezone = geo.timezone;
-    } catch {
-      this._clockTimezone = null;
-    }
-
-    try {
-      const cacheKey = this.state.cacheKey(
-        "country",
-        this.state.selectedCountryCode,
-      );
-      const details =
-        this.state.getCache(cacheKey) ||
-        this.state.setCache(
-          cacheKey,
-          await ApiService.getCountryDetails(this.state.selectedCountryCode),
-        );
-      this.state.countryDetails = details;
-
-      this._renderCountryInfo(details);
-      this._startLocalClock(this._clockTimezone || details.timezones?.[0]);
-    } catch (err) {
-      console.error(err);
-      panel.innerHTML = `
-        <div class="country-info-placeholder">
-          <div class="placeholder-icon error"><i class="fa-solid fa-triangle-exclamation"></i></div>
-          <p>Couldn't load full country details right now (the flags/population/currency card), but Holidays, Weather, Events and Sun Times still work normally.</p>
-        </div>`;
-      // Still start the clock even without the full info panel, if geocoding succeeded.
-      if (this._clockTimezone) this._startLocalClock(this._clockTimezone);
-    }
-  }
-
-
-  _renderCountryInfo(d) {
-    const panel = document.getElementById("dashboard-country-info");
-    const currencyEntries = Object.values(d.currencies || {});
-    const languageEntries = Object.values(d.languages || {});
-    const callingCode = d.idd?.root
-      ? `${d.idd.root}${d.idd.suffixes?.[0] || ""}`
-      : "N/A";
-
-    panel.innerHTML = `
-      <div class="dashboard-country-header">
-        <img src="${d.flags?.png}" alt="${d.name.common}" class="dashboard-country-flag">
-        <div class="dashboard-country-title">
-          <h3>${d.name.common}</h3>
-          <p class="official-name">${d.name.official}</p>
-          <span class="region"><i class="fa-solid fa-location-dot"></i> ${d.region || "-"} ${d.subregion ? "• " + d.subregion : ""}</span>
-        </div>
-      </div>
-
-      <div class="dashboard-local-time">
-        <div class="local-time-display">
-          <i class="fa-solid fa-clock"></i>
-          <span class="local-time-value" id="country-local-time">--:--:--</span>
-          <span class="local-time-zone">${d.timezones?.[0] || ""}</span>
-        </div>
-      </div>
-
-      <div class="dashboard-country-grid">
-        <div class="dashboard-country-detail">
-          <i class="fa-solid fa-building-columns"></i>
-          <span class="label">Capital</span>
-          <span class="value">${d.capital?.[0] || "N/A"}</span>
-        </div>
-        <div class="dashboard-country-detail">
-          <i class="fa-solid fa-users"></i>
-          <span class="label">Population</span>
-          <span class="value">${d.population?.toLocaleString() || "N/A"}</span>
-        </div>
-        <div class="dashboard-country-detail">
-          <i class="fa-solid fa-ruler-combined"></i>
-          <span class="label">Area</span>
-          <span class="value">${d.area ? d.area.toLocaleString() + " km²" : "N/A"}</span>
-        </div>
-        <div class="dashboard-country-detail">
-          <i class="fa-solid fa-globe"></i>
-          <span class="label">Continent</span>
-          <span class="value">${d.continents?.[0] || d.region || "N/A"}</span>
-        </div>
-        <div class="dashboard-country-detail">
-          <i class="fa-solid fa-phone"></i>
-          <span class="label">Calling Code</span>
-          <span class="value">${callingCode}</span>
-        </div>
-        <div class="dashboard-country-detail">
-          <i class="fa-solid fa-car"></i>
-          <span class="label">Driving Side</span>
-          <span class="value">${d.car?.side ? d.car.side[0].toUpperCase() + d.car.side.slice(1) : "N/A"}</span>
-        </div>
-        <div class="dashboard-country-detail">
-          <i class="fa-solid fa-calendar-week"></i>
-          <span class="label">Week Starts</span>
-          <span class="value">${d.startOfWeek ? d.startOfWeek[0].toUpperCase() + d.startOfWeek.slice(1) : "Monday"}</span>
-        </div>
-      </div>
-
-      <div class="dashboard-country-extras">
-        <div class="dashboard-country-extra">
-          <h4><i class="fa-solid fa-coins"></i> Currency</h4>
-          <div class="extra-tags">
-            ${currencyEntries.map((c) => `<span class="extra-tag">${c.name} (${c.symbol || ""})</span>`).join("") || `<span class="extra-tag">N/A</span>`}
-          </div>
-        </div>
-        <div class="dashboard-country-extra">
-          <h4><i class="fa-solid fa-language"></i> Languages</h4>
-          <div class="extra-tags">
-            ${languageEntries.map((l) => `<span class="extra-tag">${l}</span>`).join("") || `<span class="extra-tag">N/A</span>`}
-          </div>
-        </div>
-        <div class="dashboard-country-extra">
-          <h4><i class="fa-solid fa-map-location-dot"></i> Neighbors</h4>
-          <div class="extra-tags">
-            ${
-              (d.borders || [])
-                .map(
-                  (code) =>
-                    `<span class="extra-tag border-tag" data-code="${code}">${code}</span>`,
-                )
-                .join("") || `<span class="extra-tag">Island nation</span>`
-            }
-          </div>
-        </div>
-      </div>
-
-      <div class="dashboard-country-actions">
-        <a href="https://www.google.com/maps/place/${encodeURIComponent(d.name.common)}" target="_blank" class="btn-map-link">
-          <i class="fa-solid fa-map"></i> View on Google Maps
-        </a>
-      </div>
-    `;
-
-    panel.querySelectorAll(".border-tag[data-code]").forEach((tag) => {
-      tag.addEventListener("click", async () => {
-        const code = tag.dataset.code;
-        try {
-          const details = await ApiService.getCountryDetails(code);
-          this.state.setSelection({
-            code,
-            name: details.name.common,
-            city: details.capital?.[0] || details.name.common,
-          });
-          this.countrySelect.value = code;
-          // Keep the custom dropdown trigger in sync even if this neighbor
-          // isn't in Nager's country list (fall back to the REST Countries name).
-          const flagBox = this.countryTrigger.querySelector(".flag");
-          const textBox = this.countryTrigger.querySelector(".selected-text");
-          flagBox.innerHTML = `<img src="${ApiService.flagUrl(code, 40)}" alt="${details.name.common}">`;
-          textBox.textContent = details.name.common;
-          textBox.classList.remove("placeholder");
-          this.countryOptionsBox
-            .querySelectorAll(".custom-select-option")
-            .forEach((opt) => opt.classList.toggle("selected", opt.dataset.code === code));
-
-          this.citySelect.innerHTML = `<option value="${details.capital?.[0]}" selected>${details.capital?.[0]}</option>`;
-          document.getElementById("selected-country-flag").src =
-            this.state.selectedFlag;
-          document.getElementById("selected-country-name").textContent =
-            this.state.selectedCountryName;
-          document.getElementById("selected-city-name").textContent =
-            `• ${this.state.selectedCity}`;
-          this.selectedBox.classList.remove("hidden");
-          this.onSelectionChanged?.();
-          this.load();
-        } catch {
-          UIService.toast("Could not load that neighboring country.", "error");
-        }
-      });
-    });
-  }
-
-  _startLocalClock(timezoneOrOffsetLabel) {
-    clearInterval(this._clockInterval);
-
-    let offsetMinutes = 0;
-    const isIana = timezoneOrOffsetLabel && timezoneOrOffsetLabel.includes("/");
-    if (isIana) {
-      offsetMinutes = ApiService.getUtcOffsetMinutes(timezoneOrOffsetLabel);
-    } else {
-      const match = /UTC([+-]\d{2}):(\d{2})/.exec(timezoneOrOffsetLabel || "");
-      offsetMinutes = match
-        ? parseInt(match[1], 10) * 60 +
-          (match[1][0] === "-" ? -1 : 1) * parseInt(match[2], 10)
-        : 0;
-    }
-
-    const tick = () => {
-      const el = document.getElementById("country-local-time");
-      if (!el) return clearInterval(this._clockInterval);
-      const now = new Date();
-      const localMs =
-        now.getTime() + now.getTimezoneOffset() * 60000 + offsetMinutes * 60000;
-      const local = new Date(localMs);
-      el.textContent = local.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      });
-    };
-    tick();
-    this._clockInterval = setInterval(tick, 1000);
   }
 
   _updateSavedStat() {
@@ -509,4 +257,3 @@ export class DashboardView extends BaseView {
     document.getElementById("stat-saved").textContent = count;
   }
 }
-
