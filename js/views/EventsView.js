@@ -45,6 +45,12 @@ export class EventsView extends BaseView {
 
   _render() {
     const categories = ["all", ...new Set(this.events.map((e) => e.category))];
+    const icons = {
+      all: "fa-solid fa-layer-group",
+      Music: "fa-solid fa-music",
+      Sports: "fa-solid fa-futbol",
+      Arts: "fa-solid fa-masks-theater",
+    };
     const filtered =
       this.activeCategory === "all"
         ? this.events
@@ -56,7 +62,7 @@ export class EventsView extends BaseView {
           .map(
             (c) =>
               `<button class="filter-chip ${c === this.activeCategory ? "active" : ""}" data-category="${c}">
-                ${c === "all" ? "All" : c}
+                <i class="${icons[c] || "fa-solid fa-tag"}"></i> ${c === "all" ? "All" : c}
               </button>`,
           )
           .join("")}
@@ -94,7 +100,7 @@ export class EventsView extends BaseView {
       <div class="event-card">
         <div class="event-card-image">
           <img src="${e.image || "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&h=200&fit=crop"}" alt="${e.name}">
-          <span class="event-card-category">${e.category}</span>
+          <span class="event-card-category" data-cat="${(e.category || "").toLowerCase()}">${e.category}</span>
           <button class="event-card-save js-save-btn" data-plan='${JSON.stringify(plan).replace(/'/g, "&#39;")}'>
             <i class="fa-regular fa-heart"></i>
           </button>
@@ -122,4 +128,3 @@ export class EventsView extends BaseView {
       </div>`;
   }
 }
-
